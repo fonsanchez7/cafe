@@ -84,6 +84,9 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--hot);outline-offset
 .list li{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:calc(var(--k)*10px) 16px;font-size:calc(var(--k)*20px);line-height:1.35}
 .list li b{margin-right:.35em}
 .call{border-color:var(--hot)!important}
+.hb{margin-left:auto}
+.seguir{display:block;width:100%;text-align:left;background:var(--hot);color:#fff;border:0;border-radius:18px;padding:calc(var(--k)*12px) 20px;margin:0 0 calc(var(--k)*14px);font-size:calc(var(--k)*22px);font-weight:700;line-height:1.25}
+.seguir small{display:block;font-weight:400;font-size:calc(var(--k)*17px)}
 .num{counter-reset:n}
 .num li::before{counter-increment:n;content:counter(n) ". ";font-weight:700}
 .lnk{display:block;background:none;border:0;padding:calc(var(--k)*6px) 0;min-height:44px;color:var(--coffee);text-decoration:underline;text-underline-offset:3px;font-size:calc(var(--k)*19px);font-weight:700;text-align:left}
@@ -239,7 +242,7 @@ const AJ=[
     '<b>1 punto:</b> baja (menos amargo).',
     '<b>2 puntos:</b> media (de fábrica).',
     '<b>3 puntos:</b> alta (menos ácido).'],
-   tip:'Ninja aconseja <b>baja o media</b> para café de tueste oscuro.'},
+   tip:'Con café de tueste medio o ligero, como el vuestro, Ninja aconseja temperatura <b>media o alta</b>.'},
   {t:'Temperatura de la leche',pic:lecheT,ol:1,li:[
     'Mantén <span class="b">size</span> pulsado 3 segundos.',
     'Gira la rueda central hasta <span class="scr">_h06</span> y púlsala.',
@@ -261,32 +264,50 @@ const RECETAS={
 };
 function pasos(r){
   const modo=sel.modo,uno=r.dos&&sel.cuantos==='uno',dos=r.dos&&!uno;
-  const soporte=r.dos?
-   {foto:'soporte',elegir:'cuantos',t:()=>sel.cuantos?'Pon el portafiltro a la izquierda':'¿Cuántos cortados?',
-    p:()=>!sel.cuantos?'Toca una de las dos opciones.':uno?'Cambia la cesta doble por la <b>cesta individual</b>. Luego mete el portafiltro en el soporte de la izquierda, recto y hasta el fondo.':'Coge el portafiltro con la cesta doble y mételo en el soporte de la izquierda, recto y hasta el fondo.',
-    p2:()=>sel.cuantos?'Suéltalo: la cafetera lo pesa sola.':'',cap:'El soporte de moler está a la izquierda.',pic:()=>machine('soporte')}:
-   {foto:'soporte',t:'Pon el portafiltro a la izquierda',p:'Coge el portafiltro con la cesta doble y mételo en el soporte de la izquierda, recto y hasta el fondo.',p2:'Suéltalo: la cafetera lo pesa sola.',cap:'El soporte de moler está a la izquierda.',pic:()=>machine('soporte')};
-  return [
-   {foto:'encender',t:'Enciende la cafetera',p:'Pulsa el botón <span class="b">power</span>.',tip:'Si la pantalla pone <span class="scr">ADD WATER</span>, llena el depósito de agua. Si pone <span class="scr">ADD BEANS</span>, echa café en grano.',pic:()=>key('power')},
-   soporte,
+  const L=[
+   {foto:'antes',t:'Antes de empezar',p:'Ten a mano:',li:r.dos?['Uno o dos vasos','Leche fría','Un paño húmedo']:['La taza grande','Leche fría','Un paño húmedo'],tip:'Comprueba que en el portafiltro está puesta la <b>cesta doble</b>.',pic:()=>prep(r.dos)},
+   {foto:'encender',t:'Enciende la cafetera',p:'Si la pantalla está apagada, pulsa el botón <span class="b">power</span>.',tip:'Si la pantalla pone <span class="scr">ADD WATER</span>, llena el depósito de agua. Si pone <span class="scr">ADD BEANS</span>, echa café en grano.',pic:()=>key('power')}];
+  if(r.dos){
+   L.push({foto:'cuantos',elegir:'cuantos',t:'¿Cuántos cortados?',p:()=>!sel.cuantos?'Toca una de las dos opciones.':uno?'Harás un cortado con la cesta individual.':'Harás los dos cortados a la vez con la cesta doble.',p2:()=>sel.cuantos?'Si prefieres la otra opción, tócala.':'',pic:()=>uno?cup(0):split()});
+   if(uno)L.push({foto:'cesta',t:'Cambia a la cesta individual',p:'Las cestas se guardan en el compartimento de accesorios, en el lado derecho de la cafetera.',p2:'Quita la cesta doble del portafiltro y guárdala allí. Mete la individual con la lengüeta grande alineada con la del portafiltro y aprieta con firmeza hasta que encaje.',pic:baskets});
+  }
+  L.push(
+   {foto:'soporte',t:'Pon el portafiltro a la izquierda',p:`Mete el portafiltro con la ${uno?'cesta individual':'cesta doble'} en el soporte de la izquierda, recto y hasta el fondo.`,p2:'Suéltalo: la cafetera lo pesa sola.',cap:'El soporte de moler está a la izquierda.',pic:()=>machine('soporte')},
    r.elegir?
-   {foto:'rueda',elegir:'modo',t:()=>modo?`Gira la rueda hasta «${modo}»`:'¿Cuánto café quieres?',p:()=>modo?`Gira la rueda grande del centro hasta que en la pantalla ponga <span class="scr">${modo}</span>.`:'Toca una de las dos opciones.',p2:()=>modo?'Si prefieres la otra opción, tócala.':'',pic:()=>machine('rueda',modo||'')}:
+   {foto:'rueda',elegir:'modo',t:()=>modo?`Gira la rueda hasta «${modo}»`:'¿Cuánto café quieres?',p:()=>modo?`Gira la rueda grande del centro hasta que en la pantalla ponga <span class="scr">${modo}</span>.`:'Toca una de las dos opciones.',p2:()=>modo?'Si prefieres la otra opción, tócala antes de moler.':'',pic:()=>machine('rueda',modo||'')}:
    {foto:'rueda',t:'Gira la rueda hasta «espresso»',p:'Gira la rueda grande del centro hasta que en la pantalla ponga <span class="scr">espresso</span>.',pic:()=>machine('rueda','espresso')},
-   {foto:'numeros',t:'Mira los dos números',p:'En la pantalla hay dos números: <b>current</b> y <b>recommended</b>.',p2:'Si no son iguales, gira el selector del lado izquierdo hasta que coincidan. Si ya son iguales, sigue.',cap:'El selector está en el lado izquierdo de la cafetera.',pic:numbers},
+   {foto:'numeros',t:'Mira los dos números',p:'En la pantalla hay dos números: <b>current</b> y <b>recommended</b>.',p2:'Si no son iguales, gira el selector de molienda del lado izquierdo hasta que coincidan. Si ya son iguales, sigue.',cap:'En el lado izquierdo hay dos piezas: el selector (este paso) y la palanca (para prensar).',pic:numbers},
    {foto:'moler',t:'Muele el café',p:'Pulsa <span class="b">start grind</span>.',p2:'No toques el portafiltro mientras muele.',pic:()=>key('start grind')},
-   {foto:'prensar',t:'Prensa el café',p:'Cuando parpadee <span class="scr">TAMP</span>, baja la palanca del lado izquierdo hasta el tope.',p2:'Hazlo <b>dos veces</b>. La barra de la pantalla se pone verde.',cap:'La palanca está en el lado izquierdo.',pic:()=>machine('palanca','TAMP')},
+   {foto:'prensar',t:'Prensa el café',p:'Cuando parpadee <span class="scr">TAMP</span>, baja la palanca del lado izquierdo con firmeza hasta que se detenga. Notarás algo de resistencia.',p2:'Suéltala y hazlo <b>otra vez</b>. La barra de la pantalla se pone verde.',cap:'La palanca está en el lado izquierdo.',pic:()=>machine('palanca','TAMP')},
    {foto:'cabezal',t:'Pon el portafiltro en el centro',p:'Llévalo al cabezal del centro con los <b>puntos naranjas juntos</b>.',p2:'Gíralo hacia la derecha hasta la flecha de bloqueo.',pic:()=>machine('cabezal')},
-   {foto:'sacar',t:'Saca el café',p:`Pon ${r.taza} debajo y <b>pulsa la rueda central</b>.`,p2:dos?'Sale el café de los dos cortados en este vaso: unos 72 ml.':uno?'Salen unos 36 ml de café.':'',tip:'Truco para ir más rápido: mientras sale el café, prepara ya la jarra (los pasos siguientes) y pulsa <span class="b">start froth</span>. La leche empieza sola cuando acaba el café.',pic:()=>machine('taza')},
-   {foto:'jarra',t:'Llena la jarra de leche',p:uno?'Echa leche fría hasta la <b>mitad de la línea «Cortado»</b>.':`Echa leche fría hasta la línea que pone <b>«${r.linea}»</b>.`,p2:'Nunca por encima del máximo.',pic:()=>jug(uno?'½ Cortado':r.linea)},
-   {foto:'base',t:'Pon la jarra en su base',p:'Coloca la jarra en su base, con el tubo de vapor dentro de la leche.',pic:jugbase},
+   {foto:'sacar',t:'Saca el café',p:`Pon ${r.taza} debajo y <b>pulsa la rueda central</b>.`,p2:dos?'Sale el café de los dos cortados en este vaso: unos 72 ml.':uno?'Salen unos 36 ml de café.':'',tip:r.dos?'Si el vaso es bajo, usa el soporte para tazas regulable para acercarlo y que no salpique.':'Si la taza grande no cabe, quita la bandeja escurridora central para tener más espacio.',pic:()=>machine('taza')},
+   {foto:'jarra',t:'Llena la jarra de leche',p:uno?'Echa leche fría hasta la <b>mitad de la línea «Cortado»</b>.':`Echa leche fría hasta la línea que pone <b>«${r.linea}»</b>.`,p2:uno?'Nunca por debajo de la línea de mínimo (si no, la leche no empieza) ni por encima del máximo.':'Nunca por encima del máximo.',pic:()=>jug(uno?'½ Cortado':r.linea)},
+   {foto:'base',t:'Pon la jarra en su base',p:'Coloca la jarra en su base, con el tubo de vapor dentro de la leche.',p2:'La jarra tiene que estar seca por debajo.',pic:jugbase},
    {foto:'milktype',t:'Elige el tipo de leche',p:'Con el botón <span class="b">milk type</span> elige <b>dairy</b>, que es la leche de vaca.',pic:()=>key('milk type','dairy')},
    {foto:'froth',t:'Calienta la leche',p:'Gira <span class="b">start froth</span> hasta el <b>segundo dibujo de taza</b> (espuma fina) y púlsalo.',pic:froth},
    dos?
    {foto:'verter',t:'Reparte en los dos vasos',p:'Cuando pite, echa la mitad del café en el segundo vaso y reparte la leche a medias.',p2:'Cada cortado lleva unos 36 ml de café.',pic:split}:
    {foto:'verter',t:'Echa la leche',p:'Cuando pite, vierte la leche sobre el café.',pic:pour},
    {foto:'limpiar',t:'Limpia el tubo de vapor',p:'Pasa un paño húmedo por el tubo de vapor.',p2:'Luego bájalo, sin la jarra: se limpia solo.',pic:cloth},
-   {foto:'fin',fin:1,t:'¡Listo! Que aproveche',p:dos?'Ya tenéis los dos cortados.':uno?'Ya tienes tu cortado.':'Ya tienes tu café con leche.',p2:uno?'Al terminar, vuelve a dejar puesta la cesta doble.':r.dos?'':'Para la segunda taza, tira los posos y repite.',otra:!r.dos,pic:()=>dos?split():cup(r.big)}
-  ];
+   {foto:'vaciar',t:'Vacía el portafiltro',p:'Gira el portafiltro hacia la izquierda y sácalo con cuidado.',p2:'Tira los posos golpeando la cesta sobre el cubo de la basura.',tip:uno?'Vuelve a poner la <b>cesta doble</b> y guarda la individual en el compartimento de accesorios.':'',pic:bin},
+   {foto:'fin',fin:1,t:'¡Listo! Que aproveche',p:dos?'Ya tenéis los dos cortados.':uno?'Ya tienes tu cortado.':'Ya tienes tu café con leche.',p2:r.dos?'':'Para la segunda taza no hace falta enjuagar la jarra: basta con volver a llenarla de leche fría.',otra:!r.dos,pic:()=>dos?split():cup(r.big)});
+  return L;
+}
+function prep(dos){
+  return sv(`${dos?`<path d="M40 120h56l-6 90h-44z" fill="#f4efe8" stroke="#8d8780" stroke-width="2"/><path d="M104 120h56l-6 90h-44z" fill="#f4efe8" stroke="#8d8780" stroke-width="2"/>`:`<path d="M50 100h100l-10 110h-80z" fill="#f4efe8" stroke="#8d8780" stroke-width="2"/><path d="M150 120c22 0 22 40 0 40" fill="none" stroke="#f4efe8" stroke-width="7"/>`}
+  <path d="M190 70h70l-6 140h-58z" fill="#fbfaf7" stroke="#8d8780" stroke-width="2"/><rect x="196" y="84" width="58" height="26" fill="#3f78b5"/>${T(225,102,'LECHE',13,'#fff')}
+  <path d="M290 160c20-12 60-12 80 0l-6 50c-22 10-46 10-68 0z" fill="#5d8fb3"/><path d="M300 175h58M302 192h54" stroke="#3f6d8f" stroke-width="3"/>
+  <ellipse cx="200" cy="218" rx="180" ry="8" fill="#000" opacity=".12"/>${T(80,240,dos?'vasos':'taza',17)}${T(225,240,'leche fría',17)}${T(330,240,'paño',17)}`);
+}
+function baskets(){
+  const b=(x,w,h,lab)=>`<path d="M${x-w/2} 90h${w}l-8 ${h}h-${w-16}z" fill="#c9c4bd" stroke="#6b6560" stroke-width="3"/><ellipse cx="${x}" cy="90" rx="${w/2}" ry="8" fill="#9a958f"/>${T(x,190,lab,19)}`;
+  return sv(`${b(110,110,40,'doble')}${b(290,90,26,'individual')}<path d="M170 60q30-30 60 0" fill="none" stroke="${H}" stroke-width="5"/><path d="M230 60l-4-16 -12 12z" fill="${H}"/>
+  <rect x="150" y="214" width="100" height="22" rx="8" fill="${K}"/>${T(200,252,'compartimento (lado derecho)',15,G)}`);
+}
+function bin(){
+  return sv(`<path d="M130 150h140l-14 96h-112z" fill="#5c5a57"/><rect x="122" y="140" width="156" height="14" rx="5" fill="#45423f"/>
+  <g transform="rotate(-20 200 90)"><rect x="160" y="80" width="80" height="22" rx="8" fill="#9a958f"/><rect x="236" y="84" width="100" height="14" rx="7" fill="#2e2926" stroke="#5c524a"/></g>
+  ${[0,1,2,3].map(j=>`<circle cx="${188+j*8}" cy="${128+j*4}" r="4" fill="#6b3f22"/>`).join('')}<path d="M150 60l20 14M150 40l20 14" stroke="${H}" stroke-width="4" stroke-linecap="round"/>`);
 }
 
 const app=document.getElementById('app');
@@ -307,7 +328,9 @@ let lock=null;
 function awake(){try{if(!lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{lock=l;l.addEventListener('release',()=>lock=null)}).catch(()=>{})}catch(e){}}
 
 function home(){
+  const g=guardado();
   app.innerHTML=`<div class="home">
+   ${g?`<button class="seguir" data-seguir>Seguir donde lo dejaste<small>${RECETAS[g.view].nombre} · paso ${g.i+1}</small></button>`:''}
    <h1>¿Qué café os apetece?</h1>
    <p class="sub">Ninja Luxe Café Pro · un paso en cada pantalla</p>
    <div class="picks">
@@ -323,10 +346,10 @@ function step(){
   steps=pasos(RECETAS[view]);
   const s=steps[i],r=RECETAS[view],n=steps.length,t=val(s.t),p1=val(s.p),p2=val(s.p2),bloq=s.elegir&&!sel[s.elegir];
   const pic=FOTOS[s.foto]?`<img src="${FOTOS[s.foto]}" alt="">`:s.pic();
-  app.innerHTML=`<div class="top"><button class="back" data-go="home">‹ Inicio</button><div class="tt"><b>${r.nombre}</b>${s.fin?'Terminado':`Paso ${i+1} de ${n-1}`}</div></div>
+  app.innerHTML=`<div class="top"><button class="back" data-go="home">‹ Inicio</button><div class="tt"><b>${r.nombre}${sel.n2?' · 2.ª taza':''}</b>${s.fin?'Terminado':`Paso ${i+1} de ${n-1}`}</div><button class="back hb" data-ayuda>Ayuda</button></div>
    <div class="bar"><i style="width:${Math.round((i+1)/n*100)}%"></i></div>
    <div class="step"><div class="pic">${pic}${s.cap?`<div class="cap">${s.cap}</div>`:''}</div>
-   <div class="txt"><h2>${t}</h2><p>${p1}</p>${s.elegir?`<div class="opts">${OPC[s.elegir].map(([k,a,b])=>`<button class="opt" data-k="${s.elegir}" data-v="${k}" aria-pressed="${sel[s.elegir]===k}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>`:''}${p2?`<p>${p2}</p>`:''}${s.foto==='rueda'?'<button class="lnk" data-ajlink>¿Más fuerte o más caliente? Ver Ajustes</button>':''}${s.tip?`<div class="tip">${s.tip}</div>`:''}
+   <div class="txt"><h2>${t}</h2><p>${p1}</p>${s.li?`<ul class="list">${s.li.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${s.elegir?`<div class="opts">${OPC[s.elegir].map(([k,a,b])=>`<button class="opt" data-k="${s.elegir}" data-v="${k}" aria-pressed="${sel[s.elegir]===k}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>`:''}${p2?`<p>${p2}</p>`:''}${s.foto==='rueda'?'<button class="lnk" data-ajlink>¿Más fuerte o más caliente? Ver Ajustes</button>':''}${s.tip?`<div class="tip">${s.tip}</div>`:''}
    ${s.fin?`<div class="fin">${s.otra?'<button class="main" data-again>Hacer la segunda taza</button>':''}<button data-go="home" class="${s.otra?'':'main'}">Volver al inicio</button></div><p class="note">La cafetera se apaga sola a los 20 minutos.</p>`:''}</div></div>
    <div class="nav"><button class="prev" ${i?'':'disabled'} data-mv="-1">‹ Atrás</button><button class="next" data-mv="1" ${bloq?'disabled':''}>${s.fin?'Inicio':'Siguiente ›'}</button></div>`;
   app.querySelector('.step').scrollTop=0;
@@ -343,19 +366,23 @@ function setHash(v){const h=v==='home'?'':'#'+v;if(location.hash!==h){try{histor
 function salir(){if(ret){({view,i,sel}=ret);ret=null;setHash(view);render()}else go('home')}
 function ayuda(){
   const avisos=[['ADD WATER','Llena el depósito de agua.'],['ADD BEANS','Echa café en grano.'],['INSTALL PORTAFILTER','Falta el portafiltro: ponlo en su sitio.'],['INSTALL JUG','Falta la jarra: ponla en su base.'],['TAMP','Toca prensar: baja la palanca del lado izquierdo hasta el tope, dos veces.']];
-  app.innerHTML=`<div class="top"><button class="back" data-go="home">‹ Inicio</button><div class="tt"><b>Algo no va bien</b>Qué hacer en cada caso</div></div>
+  app.innerHTML=`<div class="top"><button class="back" data-salir>${ret?'‹ Volver al paso':'‹ Inicio'}</button><div class="tt"><b>Algo no va bien</b>Qué hacer en cada caso</div></div>
    <div class="step ayuda"><div class="txt">
-   <h2>Si la pantalla pone…</h2>
    <ul class="list">${avisos.map(([a,b])=>`<li><b><span class="scr">${a}</span></b>${b}</li>`).join('')}
     <li class="call"><b>Se enciende la luz <span class="b">clean</span> o <span class="b">descale</span></b>No toquéis nada: llamad a Alfonso.</li>
+    <li><b>Me he equivocado de café y ya he molido</b>Vacía el portafiltro, apaga y enciende la cafetera y vuelve a elegir.</li>
     <li><b>Se ha apagado sola</b>Es normal: se apaga a los 20 minutos. Pulsa <span class="b">power</span> para encenderla.</li>
     <li><b>Atención al cliente de Ninja</b><a class="tel" href="tel:900839453">900 839 453</a></li>
    </ul>
    </div></div>`;
 }
-function render(){view==='home'?home():view==='ayuda'?ayuda():view==='ajustes'?ajustes():step();fit()}
+const KEY='cafe-paso';
+function guardar(){try{if(RECETAS[view]&&!steps[i].fin&&i>0)localStorage.setItem(KEY,JSON.stringify({view,i,sel,t:Date.now()}));else if(RECETAS[view])localStorage.removeItem(KEY)}catch(e){}}
+function guardado(){try{const g=JSON.parse(localStorage.getItem(KEY)||'null');if(g&&RECETAS[g.view]&&Date.now()-g.t<30*60e3)return g}catch(e){}return null}
+function render(){view==='home'?home():view==='ayuda'?ayuda():view==='ajustes'?ajustes():(step(),guardar());fit()}
 function go(v){
   view=RECETAS[v]||v==='ayuda'||v==='ajustes'?v:'home';i=0;sel={};ai=0;ret=null;
+  if(RECETAS[view])try{localStorage.removeItem(KEY)}catch(e){}
   if(RECETAS[view]){steps=pasos(RECETAS[view]);awake()}
   setHash(view);render();
 }
@@ -370,14 +397,16 @@ app.addEventListener('click',e=>{
   const t=e.target.closest('button,a');if(!t)return;
   if(t.dataset.go)go(t.dataset.go);
   else if(t.dataset.mv)move(+t.dataset.mv);
-  else if(t.hasAttribute('data-again')){i=1;render()}
+  else if(t.hasAttribute('data-again')){sel={n2:1};steps=pasos(RECETAS[view]);i=steps.findIndex(x=>x.foto==='soporte');render()}
+  else if(t.hasAttribute('data-ayuda')){ret={view,i,sel:{...sel}};view='ayuda';setHash(view);render()}
+  else if(t.hasAttribute('data-seguir')){const g=guardado();if(g){({view,i,sel}=g);steps=pasos(RECETAS[view]);setHash(view);awake();render()}}
   else if(t.dataset.k){sel[t.dataset.k]=t.dataset.v;render()}
   else if(t.hasAttribute('data-salir'))salir();
   else if(t.hasAttribute('data-ajlink')){ret={view,i,sel:{...sel}};view='ajustes';ai=0;setHash(view);render()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
-go(location.hash.slice(1));
+{const h=location.hash.slice(1),g=guardado();if(g&&g.view===h){({view,i,sel}=g);steps=pasos(RECETAS[view]);awake();render()}else go(h)}
 // Para que funcione como app (y sin internet) cuando está en su propia web
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
