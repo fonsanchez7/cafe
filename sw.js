@@ -1,5 +1,5 @@
 // Primero intenta la red (para recibir siempre la última versión) y, si no hay internet, usa la copia guardada.
-const C='cafe-v2';
+const C='cafe-v3';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-180.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{

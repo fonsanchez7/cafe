@@ -34,7 +34,9 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--hot);outline-offset
 .b{display:inline-block;background:#1c1917;color:#f3e3c0;border:2px solid var(--gold);border-radius:999px;padding:0 .55em;font-weight:700;white-space:nowrap;line-height:1.35}
 .scr{display:inline-block;background:#0e2a33;color:#9fe8ff;border-radius:6px;padding:0 .4em;font-weight:700;letter-spacing:.03em;white-space:nowrap}
 /* inicio */
-.home{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(5vw,16px) max(16px,env(safe-area-inset-bottom,0px));max-width:1000px;margin:0 auto;width:100%}
+.home{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top,0px)) max(5vw,16px) max(16px,env(safe-area-inset-bottom,0px));max-width:1000px;margin:0 auto;width:100%}
+.home>:first-child{margin-top:auto!important}
+.home>:last-child{margin-bottom:auto!important}
 .home h1{font-size:calc(var(--k)*clamp(32px,6vw,52px));line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
 .home .sub{color:var(--soft);margin:0 0 calc(var(--k)*22px);font-size:calc(var(--k)*19px)}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:calc(var(--k)*16px)}
@@ -82,6 +84,9 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--hot);outline-offset
 .list li{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:calc(var(--k)*10px) 16px;font-size:calc(var(--k)*20px);line-height:1.35}
 .list li b{margin-right:.35em}
 .call{border-color:var(--hot)!important}
+.num{counter-reset:n}
+.num li::before{counter-increment:n;content:counter(n) ". ";font-weight:700}
+.lnk{display:block;background:none;border:0;padding:calc(var(--k)*6px) 0;min-height:44px;color:var(--coffee);text-decoration:underline;text-underline-offset:3px;font-size:calc(var(--k)*19px);font-weight:700;text-align:left}
 .tel{font-size:calc(var(--k)*28px);font-weight:700;white-space:nowrap;color:var(--coffee)}
 .ring{fill:none;stroke:var(--hot);stroke-width:6;transform-box:fill-box;transform-origin:center;animation:p 1.4s ease-in-out infinite}
 @keyframes p{50%{transform:scale(1.18);opacity:.55}}
@@ -190,6 +195,66 @@ function cup(big){
   <ellipse cx="200" cy="234" rx="${big?90:70}" ry="10" fill="#000" opacity=".12"/>`);
 }
 
+const dots=(x,y,n,gap=26)=>[0,1,2].map(j=>`<circle cx="${x+(j-1)*gap}" cy="${y}" r="8" fill="${j<n?G:'none'}" stroke="${G}" stroke-width="3"/>`).join('');
+const T=(x,y,t,sz=18,c='currentColor',w=700)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" font-weight="${w}" fill="${c}" font-family="Atkinson Hyperlegible,sans-serif">${t}</text>`;
+function tsBtn(){
+  return sv(`<rect x="40" y="30" width="320" height="200" rx="22" fill="${K}"/>
+  ${dots(200,74,2,34)}
+  <text x="120" y="80" text-anchor="middle" font-size="20" fill="#7d7268" font-family="Atkinson Hyperlegible,sans-serif">temp</text>
+  <text x="290" y="80" text-anchor="middle" font-size="20" font-weight="700" fill="#ffd27a" font-family="Atkinson Hyperlegible,sans-serif">strength</text>
+  <rect x="80" y="112" width="240" height="64" rx="32" fill="#2b2623" stroke="${G}" stroke-width="4"/>
+  <text x="200" y="153" text-anchor="middle" font-size="27" font-weight="700" fill="#f3e3c0" font-family="Atkinson Hyperlegible,sans-serif">temp strength</text>
+  <rect class="ring" x="72" y="104" width="256" height="80" rx="40"/>
+  <text x="200" y="214" text-anchor="middle" font-size="17" fill="#c9bfb4" font-family="Atkinson Hyperlegible,sans-serif">pulsar · mantener 3 s</text>`);
+}
+function fuerza(){
+  const c=(x,h,n,ml)=>`<path d="M${x-40} 70h80l-8 120h-64z" fill="#f4efe8" stroke="#8d8780" stroke-width="2"/><rect x="${x-33}" y="${186-h}" width="66" height="${h}" rx="3" fill="#6b3f22"/>${dots(x,216,n,22)}${ml?T(x,56,ml,19):''}`;
+  return sv(`${c(80,100,1,'72 ml')}${c(200,62,2,'45 ml')}${c(320,40,3,'')}`);
+}
+function termo(){
+  const t=(x,h,lab,f)=>`<rect x="${x-14}" y="40" width="28" height="150" rx="14" fill="#f4efe8" stroke="#8d8780" stroke-width="2"/><circle cx="${x}" cy="200" r="24" fill="${H}"/><rect x="${x-7}" y="${190-h}" width="14" height="${h+10}" rx="7" fill="${H}"/>${dots(x,26,[0,1,2].indexOf(lab)+1,18)}${T(x,248,['baja','media','alta'][lab],19)}${f?T(x+70,120,'de fábrica',16,G):''}`;
+  return sv(`${t(90,40,0)}${t(200,85,1,1)}${t(310,130,2)}`);
+}
+function lecheT(){
+  return sv(`<rect x="70" y="30" width="260" height="90" rx="14" fill="#0e2a33"/>
+  <text x="200" y="90" text-anchor="middle" font-size="42" font-weight="700" fill="#9fe8ff" font-family="Atkinson Hyperlegible,sans-serif">_h06</text>
+  ${['LO','M','HI'].map((x,j)=>`<rect x="${70+j*95}" y="150" width="70" height="56" rx="10" fill="${j==1?'#0e2a33':'none'}" stroke="#9fe8ff" stroke-width="3"/><text x="${105+j*95}" y="188" text-anchor="middle" font-size="26" font-weight="700" fill="${j==1?'#9fe8ff':'currentColor'}" font-family="Atkinson Hyperlegible,sans-serif">${x}</text>`).join('')}
+  ${T(200,240,'M = de fábrica',17,G)}`);
+}
+function queToco(){
+  return sv(`<path d="M150 110h100l-10 120h-80z" fill="#f4efe8" stroke="#8d8780" stroke-width="2"/><rect x="158" y="150" width="84" height="74" fill="#6b3f22"/><path d="M250 130c26 0 26 44 0 44" fill="none" stroke="#f4efe8" stroke-width="7"/>
+  <circle cx="300" cy="70" r="40" fill="${H}"/>${T(300,86,'?',48,'#fff')}`);
+}
+const AJ=[
+  {t:'El botón «temp strength»',p:'Se ajusta al elegir el café en la rueda, antes de moler.',pic:tsBtn,li:[
+    '<b>Pulsarlo:</b> cambia la <b>fuerza</b> (se ilumina <i>strength</i>).',
+    '<b>Mantenerlo 3 segundos:</b> pasa a la <b>temperatura</b> (se ilumina <i>temp</i>).',
+    'Los <b>puntos</b> de encima marcan el nivel: 1, 2 o 3.']},
+  {t:'Fuerza',pic:fuerza,li:[
+    '<b>1 punto</b> (de fábrica): más largo y suave. Espresso con cesta doble: unos 72 ml.',
+    '<b>2 puntos:</b> más corto y fuerte, unos 45 ml.',
+    '<b>3 puntos:</b> el más corto y el más fuerte.'],
+   tip:'Para tener más café en el desayuno, mejor elegir <b>«lungo»</b> y dejar la fuerza en 1: más fuerza da menos cantidad.'},
+  {t:'Temperatura del café',pic:termo,li:[
+    '<b>1 punto:</b> baja (menos amargo).',
+    '<b>2 puntos:</b> media (de fábrica).',
+    '<b>3 puntos:</b> alta (menos ácido).'],
+   tip:'Con café de tueste oscuro, como el vuestro, Ninja aconseja <b>baja o media</b>.'},
+  {t:'Temperatura de la leche',pic:lecheT,ol:1,li:[
+    'Mantén <span class="b">size</span> pulsado 3 segundos.',
+    'Gira la rueda central hasta <span class="scr">_h06</span> y púlsala.',
+    'Elige <b>LO</b> (baja), <b>M</b> (media, de fábrica) o <b>HI</b> (alta) y pulsa la rueda.',
+    'Sal pulsando <span class="b">size</span>.'],
+   tip:'<b>LO</b> si la leche sale demasiado caliente. <b>HI</b> si sale fría.'},
+  {t:'¿Qué toco?',pic:queToco,li:[
+    '<b>Sale amargo:</b> temperatura más baja.',
+    '<b>Sale ácido:</b> temperatura más alta.',
+    '<b>Sale flojo:</b> fuerza de 2 o 3 puntos.',
+    '<b>Sale poco caliente:</b> calentar antes la taza y temperatura más alta.',
+    '<b>La leche quema o está fría:</b> temperatura de la leche.'],
+   tip:'¿Dudas? Déjalo como viene: <b>fuerza 1 punto</b> y <b>temperatura media</b>.'}
+];
+
 const RECETAS={
   latte:{nombre:'Café con leche',cuando:'desayuno',taza:'la taza grande',linea:'Latte',big:1,elegir:1},
   cortado:{nombre:'Cortado',cuando:'después de comer',taza:'un vaso',linea:'Cortado',big:0,dos:1}
@@ -225,7 +290,7 @@ function pasos(r){
 }
 
 const app=document.getElementById('app');
-let view='home',i=0,steps=[],sel={};
+let view='home',i=0,steps=[],sel={},ai=0,ret=null;
 const OPC={modo:[['espresso','Espresso – menos café','Unos 72 ml con la cesta doble'],['lungo','Lungo – más café','Unos 144 ml, menos concentrado']],cuantos:[['dos','Dos cortados','Cesta doble · los dos a la vez'],['uno','Solo un cortado','Cesta individual']]};
 const val=x=>typeof x==='function'?x():x;
 
@@ -249,6 +314,7 @@ function home(){
     <button class="pick" data-go="latte">${cup(1)}<span><b>Café con leche</b><span>Desayuno · uno detrás de otro</span></span></button>
     <button class="pick" data-go="cortado">${cup(0)}<span><b>Cortado</b><span>Después de comer · uno o dos</span></span></button>
    </div>
+   <button class="help" data-go="ajustes"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg><span>Ajustes (fuerza y temperatura)</span></button>
    <button class="help" data-go="ayuda"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg><span>Algo no va bien<small>Avisos de la pantalla y a quién llamar</small></span></button>
    <p class="note">Los cortados: uno solo, o los dos de una vez. Los cafés con leche: uno detrás de otro.</p>
   </div>`;
@@ -260,11 +326,21 @@ function step(){
   app.innerHTML=`<div class="top"><button class="back" data-go="home">‹ Inicio</button><div class="tt"><b>${r.nombre}</b>${s.fin?'Terminado':`Paso ${i+1} de ${n-1}`}</div></div>
    <div class="bar"><i style="width:${Math.round((i+1)/n*100)}%"></i></div>
    <div class="step"><div class="pic">${pic}${s.cap?`<div class="cap">${s.cap}</div>`:''}</div>
-   <div class="txt"><h2>${t}</h2><p>${p1}</p>${s.elegir?`<div class="opts">${OPC[s.elegir].map(([k,a,b])=>`<button class="opt" data-k="${s.elegir}" data-v="${k}" aria-pressed="${sel[s.elegir]===k}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>`:''}${p2?`<p>${p2}</p>`:''}${s.tip?`<div class="tip">${s.tip}</div>`:''}
+   <div class="txt"><h2>${t}</h2><p>${p1}</p>${s.elegir?`<div class="opts">${OPC[s.elegir].map(([k,a,b])=>`<button class="opt" data-k="${s.elegir}" data-v="${k}" aria-pressed="${sel[s.elegir]===k}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>`:''}${p2?`<p>${p2}</p>`:''}${s.foto==='rueda'?'<button class="lnk" data-ajlink>¿Más fuerte o más caliente? Ver Ajustes</button>':''}${s.tip?`<div class="tip">${s.tip}</div>`:''}
    ${s.fin?`<div class="fin">${s.otra?'<button class="main" data-again>Hacer la segunda taza</button>':''}<button data-go="home" class="${s.otra?'':'main'}">Volver al inicio</button></div><p class="note">La cafetera se apaga sola a los 20 minutos.</p>`:''}</div></div>
    <div class="nav"><button class="prev" ${i?'':'disabled'} data-mv="-1">‹ Atrás</button><button class="next" data-mv="1" ${bloq?'disabled':''}>${s.fin?'Inicio':'Siguiente ›'}</button></div>`;
   app.querySelector('.step').scrollTop=0;
 }
+function ajustes(){
+  const a=AJ[ai],n=AJ.length,last=ai===n-1,L=a.ol?'ol':'ul';
+  app.innerHTML=`<div class="top"><button class="back" data-salir>${ret?'‹ Volver al paso':'‹ Inicio'}</button><div class="tt"><b>Ajustes</b>${ai+1} de ${n}</div></div>
+   <div class="bar"><i style="width:${Math.round((ai+1)/n*100)}%"></i></div>
+   <div class="step"><div class="pic">${a.pic()}</div>
+   <div class="txt"><h2>${a.t}</h2>${a.p?`<p>${a.p}</p>`:''}<${L} class="list${a.ol?' num':''}">${a.li.map(x=>`<li>${x}</li>`).join('')}</${L}>${a.tip?`<div class="tip">${a.tip}</div>`:''}</div></div>
+   <div class="nav"><button class="prev" ${ai?'':'disabled'} data-mv="-1">‹ Atrás</button><button class="next" data-mv="1">${last?(ret?'Volver al paso':'Inicio'):'Siguiente ›'}</button></div>`;
+}
+function setHash(v){const h=v==='home'?'':'#'+v;if(location.hash!==h){try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){location.hash=h}}}
+function salir(){if(ret){({view,i,sel}=ret);ret=null;setHash(view);render()}else go('home')}
 function ayuda(){
   const avisos=[['ADD WATER','Llena el depósito de agua.'],['ADD BEANS','Echa café en grano.'],['INSTALL PORTAFILTER','Falta el portafiltro: ponlo en su sitio.'],['INSTALL JUG','Falta la jarra: ponla en su base.'],['TAMP','Toca prensar: baja la palanca del lado izquierdo hasta el tope, dos veces.']];
   app.innerHTML=`<div class="top"><button class="back" data-go="home">‹ Inicio</button><div class="tt"><b>Algo no va bien</b>Qué hacer en cada caso</div></div>
@@ -277,15 +353,14 @@ function ayuda(){
    </ul>
    </div></div>`;
 }
-function render(){view==='home'?home():view==='ayuda'?ayuda():step();fit()}
+function render(){view==='home'?home():view==='ayuda'?ayuda():view==='ajustes'?ajustes():step();fit()}
 function go(v){
-  view=RECETAS[v]||v==='ayuda'?v:'home';i=0;sel={};
+  view=RECETAS[v]||v==='ayuda'||v==='ajustes'?v:'home';i=0;sel={};ai=0;ret=null;
   if(RECETAS[view]){steps=pasos(RECETAS[view]);awake()}
-  const h=view==='home'?'':'#'+view;
-  if(location.hash!==h){try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){location.hash=h}}
-  render();
+  setHash(view);render();
 }
 function move(d){
+  if(view==='ajustes'){if(d>0&&ai===AJ.length-1){salir();return}ai=Math.max(0,Math.min(AJ.length-1,ai+d));render();return}
   if(!RECETAS[view])return;
   if(steps[i].fin&&d>0){go('home');return}
   if(d>0&&steps[i].elegir&&!sel[steps[i].elegir])return;
@@ -297,6 +372,8 @@ app.addEventListener('click',e=>{
   else if(t.dataset.mv)move(+t.dataset.mv);
   else if(t.hasAttribute('data-again')){i=1;render()}
   else if(t.dataset.k){sel[t.dataset.k]=t.dataset.v;render()}
+  else if(t.hasAttribute('data-salir'))salir();
+  else if(t.hasAttribute('data-ajlink')){ret={view,i,sel:{...sel}};view='ajustes';ai=0;setHash(view);render()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
