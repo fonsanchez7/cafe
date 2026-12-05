@@ -124,7 +124,7 @@ const FOTOS={
   milktype:{src:'img/milktype.jpg',cap:'Botón milk type: que se ilumine «milk».'},
   froth:{src:'img/froth.jpg',cap:'Gira start froth hasta que se ilumine el 2.º dibujo de taza.'},
   'jarra-latte':{src:'img/jarra-latte.jpg',cap:'Líneas de dentro de la jarra.'},
-  'jarra-min':{src:'img/jarra-min.jpg',cap:'La línea más baja de dentro es la de «min».'},
+  'jarra-min':{src:'img/jarra-min.jpg',cap:'La línea más baja de dentro (60 mL) es la de «min».'},
   limpiar:{src:'img/limpiar.jpg'},
   vaciar:{src:'img/vaciar.jpg',cap:'Un golpe seco contra la barra y los posos caen dentro.'},
   temp:{src:'img/temp.jpg',cap:'Pulsado: «strength». Mantenido 3 segundos: «temp».'},
@@ -313,7 +313,7 @@ function pasos(r){
   if(micro){
    if(dos)L.push({foto:'verter',t:'Reparte el café',p:'Echa la mitad del café en cada vaso de leche.',p2:'Cada cortado lleva unos 36 ml de café.',pic:split});
   }else L.push(
-   {foto:'jarra',img:dos?'jarra-min':'jarra-latte',t:'Llena la jarra de leche',p:dos?'Echa leche fría hasta la <b>línea más baja</b> de dentro (por fuera, la marca «min»).':'Echa leche fría hasta la línea de dentro que pone <b>230 mL</b> (por fuera, la marca «latte»).',p2:dos?'Es el mínimo: con menos leche, la espuma no arranca.':'Nunca por encima de la línea de 350 mL (max).',pic:()=>jug(dos?'min':'latte')},
+   {foto:'jarra',img:dos?'jarra-min':'jarra-latte',t:'Llena la jarra de leche',p:dos?'Echa leche fría hasta la línea de dentro que pone <b>60 mL</b>, la más baja (por fuera, la marca «min»).':'Echa leche fría hasta la línea de dentro que pone <b>230 mL</b> (por fuera, la marca «latte»).',p2:dos?'Es el mínimo: con menos leche, la espuma no arranca.':'Nunca por encima de la línea de 350 mL (max).',pic:()=>jug(dos?'min':'latte')},
    {foto:'base',t:'Pon la jarra en su base',p:'Coloca la jarra en su base, con el tubo de vapor dentro de la leche.',p2:'La jarra tiene que estar seca por debajo.',pic:jugbase},
    {foto:'milktype',t:'Elige el tipo de leche',p:'Con el botón <span class="b">milk type</span> elige <span class="scr">milk</span>, que es la leche de vaca (no «plant-based», que es la vegetal).',pic:()=>key('milk type','milk')},
    {foto:'froth',t:'Calienta la leche',p:'Gira <span class="b">start froth</span> hasta el <b>segundo dibujo de taza</b> (espuma fina) y púlsalo.',pic:froth},
