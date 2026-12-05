@@ -120,10 +120,15 @@ const FOTOS={
   cabezal:{src:'img/cabezal.jpg',cap:'Entra por «insert» con los puntos naranjas juntos y gira hasta «lock».'},
   sacar:{src:'img/sacar.jpg',cap:'La taza debajo del portafiltro. La rueda central es la dorada.'},
   'sacar-vaso':{src:'img/sacar-vaso.jpg',cap:'El vaso, sobre el soporte para tazas, debajo del portafiltro.'},
-  base:{src:'img/base.jpg',cap:'La base de la jarra (froth), a la derecha.'},
+  base:{src:'img/base.jpg',cap:'La jarra en su base, a la derecha, con el tubo dentro.'},
   milktype:{src:'img/milktype.jpg',cap:'Botón milk type: que se ilumine «milk».'},
-  froth:{src:'img/froth.jpg',cap:'El botón start froth es el de la derecha. Gíralo hasta el 2.º dibujo de taza.'},
-  temp:{src:'img/temp.jpg',cap:'Botón strength y sus tres puntos.'}
+  froth:{src:'img/froth.jpg',cap:'Gira start froth hasta que se ilumine el 2.º dibujo de taza.'},
+  'jarra-latte':{src:'img/jarra-latte.jpg',cap:'Líneas de dentro de la jarra.'},
+  'jarra-min':{src:'img/jarra-min.jpg',cap:'La línea más baja de dentro es la de «min».'},
+  limpiar:{src:'img/limpiar.jpg'},
+  vaciar:{src:'img/vaciar.jpg',cap:'Un golpe seco contra la barra y los posos caen dentro.'},
+  temp:{src:'img/temp.jpg',cap:'Pulsado: «strength». Mantenido 3 segundos: «temp».'},
+  size:{src:'img/size.jpg',cap:''}
 };
 
 const K='#1c1917',G='#b8862b',H='#ff6a13';
@@ -262,7 +267,7 @@ const AJ=[
     '<b>2 puntos:</b> media (de fábrica).',
     '<b>3 puntos:</b> alta (menos ácido).'],
    tip:'Con café de tueste medio o ligero, como el vuestro, Ninja aconseja temperatura <b>media o alta</b>.'},
-  {t:'Temperatura de la leche',pic:lecheT,ol:1,li:[
+  {foto:'size',t:'Temperatura de la leche',pic:lecheT,ol:1,li:[
     'Mantén <span class="b">size</span> pulsado 3 segundos.',
     'Gira la rueda central hasta <span class="scr">_h06</span> y púlsala.',
     'Elige <b>LO</b> (baja), <b>M</b> (media, de fábrica) o <b>HI</b> (alta) y pulsa la rueda.',
@@ -282,14 +287,15 @@ const RECETAS={
   cortado:{nombre:'Cortado',cuando:'después de comer',taza:'un vaso',linea:'Cortado',big:0,dos:1}
 };
 function pasos(r){
-  const modo=sel.modo,uno=r.dos&&sel.cuantos==='uno',dos=r.dos&&!uno;
-  const L=[
-   {foto:'antes',t:'Antes de empezar',p:'Ten a mano:',li:r.dos?['Uno o dos vasos','Leche fría','Un paño húmedo']:['La taza grande','Leche fría','Un paño húmedo'],tip:'Comprueba que en el portafiltro está puesta la <b>cesta doble</b>.',pic:()=>prep(r.dos)},
-   {foto:'encender',t:'Enciende la cafetera',p:'Si la pantalla está apagada, pulsa el botón <span class="b">power</span>.',tip:'Si la pantalla pone <span class="scr">ADD WATER</span>, llena el depósito de agua. Si pone <span class="scr">ADD BEANS</span>, echa café en grano.',pic:()=>key('power')}];
-  if(r.dos){
-   L.push({foto:'cuantos',elegir:'cuantos',t:'¿Cuántos cortados?',p:()=>!sel.cuantos?'Toca una de las dos opciones.':uno?'Harás un cortado con la cesta individual.':'Harás los dos cortados a la vez con la cesta doble.',p2:()=>sel.cuantos?'Si prefieres la otra opción, tócala.':'',pic:()=>uno?cup(0):split()});
-   if(uno)L.push({foto:'cesta',t:'Cambia a la cesta individual',p:'Las cestas se guardan en el compartimento de accesorios, en el lado derecho de la cafetera.',p2:'Quita la cesta doble del portafiltro y guárdala allí. Mete la individual (pone <b>«single»</b>) con su pestaña alineada con la del portafiltro y aprieta con firmeza hasta que encaje.',pic:baskets});
-  }
+  const modo=sel.modo,uno=r.dos&&sel.cuantos==='uno',dos=r.dos&&!uno,micro=uno||sel.leche==='micro';
+  const recip=uno?'el vaso':dos?'los vasos':'la taza';
+  const L=[];
+  if(r.dos)L.push({foto:'cuantos',elegir:'cuantos',t:'¿Cuántos cortados?',p:()=>!sel.cuantos?'Toca una de las dos opciones.':uno?'Harás un cortado con la cesta individual. La leche, en el microondas.':'Harás los dos cortados a la vez con la cesta doble.',p2:()=>sel.cuantos?'Si prefieres la otra opción, tócala.':'',pic:()=>uno?cup(0):split()});
+  if(!uno)L.push({foto:'leche',elegir:'leche',t:'¿Cómo calientas la leche?',p:()=>!sel.leche?'Toca una de las dos opciones.':micro?`Calentarás la leche en ${recip} y echarás el café encima.`:'Calentarás la leche con la jarra de la cafetera.',p2:()=>sel.leche?'Si prefieres la otra opción, tócala.':'',pic:()=>lecheOp(sel.leche)});
+  L.push(
+   {foto:'antes',t:'Antes de empezar',p:'Ten a mano:',li:uno?['Un vaso','Leche fría']:dos?(micro?['Dos vasos','Una taza vacía para el café','Leche fría']:['Dos vasos','Leche fría','Un paño húmedo']):(micro?['La taza grande','Leche fría']:['La taza grande','Leche fría','Un paño húmedo']),tip:'Comprueba que en el portafiltro está puesta la <b>cesta doble</b>.',pic:()=>prep(r.dos)},
+   {foto:'encender',t:'Enciende la cafetera',p:'Si la pantalla está apagada, pulsa el botón <span class="b">power</span>.',tip:'Si la pantalla pone <span class="scr">ADD WATER</span>, llena el depósito de agua. Si pone <span class="scr">ADD BEANS</span>, echa café en grano.',pic:()=>key('power')});
+  if(uno)L.push({foto:'cesta',t:'Cambia a la cesta individual',p:'Las cestas se guardan en el compartimento de accesorios, en el lado derecho de la cafetera.',p2:'Quita la cesta doble del portafiltro y guárdala allí. Mete la individual (pone <b>«single»</b>) con su pestaña alineada con la del portafiltro y aprieta con firmeza hasta que encaje.',pic:baskets});
   L.push(
    {foto:'soporte',t:'Pon el portafiltro a la izquierda',p:`Mete el portafiltro con la ${uno?'cesta individual':'cesta doble'} en el soporte de la izquierda, recto y hasta el fondo.`,p2:'Suéltalo: la cafetera lo pesa sola.',cap:'El soporte de moler está a la izquierda.',pic:()=>machine('soporte')},
    r.elegir?
@@ -298,19 +304,37 @@ function pasos(r){
    {foto:'numeros',t:'Mira los dos números',p:'En la pantalla hay dos números: <b>current</b> y <b>recommended</b>.',p2:'Si no son iguales, mueve el selector de molienda del lado izquierdo hasta que coincidan: hacia <b>«fine −»</b> el número baja y hacia <b>«+ coarse»</b> sube. Si ya son iguales, sigue.',pic:numbers},
    {foto:'moler',t:'Muele el café',p:'Pulsa <span class="b">start grind</span>.',p2:'No toques el portafiltro mientras muele.',pic:()=>key('start grind')},
    {foto:'prensar',t:'Prensa el café',p:'Cuando parpadee <span class="scr">TAMP</span>, baja la palanca del lado izquierdo con firmeza hasta que se detenga. Notarás algo de resistencia.',p2:'Suéltala y hazlo <b>otra vez</b>. La barra de la pantalla se pone verde.',cap:'La palanca está en el lado izquierdo.',pic:()=>machine('palanca','TAMP')},
-   {foto:'cabezal',t:'Pon el portafiltro en el centro',p:'Mételo en el cabezal del centro por la marca <b>«insert»</b>, con los puntos naranjas juntos.',p2:'Gíralo hacia la derecha hasta <b>«lock»</b>.',pic:()=>machine('cabezal')},
-   {foto:'sacar',img:r.dos?'sacar-vaso':'sacar',t:'Saca el café',p:`Pon ${r.taza} debajo y <b>pulsa la rueda central</b>.`,p2:dos?'Sale el café de los dos cortados en este vaso: unos 72 ml.':uno?'Salen unos 36 ml de café.':'',tip:r.dos?'Si el vaso es bajo, usa el soporte para tazas regulable para acercarlo y que no salpique.':'Si la taza grande no cabe, quita la bandeja escurridora central para tener más espacio.',pic:()=>machine('taza')},
-   {foto:'jarra',t:'Llena la jarra de leche',p:uno?'Echa leche fría hasta la <b>mitad de la línea «Cortado»</b>.':`Echa leche fría hasta la línea que pone <b>«${r.linea}»</b>.`,p2:uno?'Nunca por debajo de la línea de mínimo (si no, la leche no empieza) ni por encima del máximo.':'Nunca por encima del máximo.',pic:()=>jug(uno?'½ Cortado':r.linea)},
+   {foto:'cabezal',t:'Pon el portafiltro en el centro',p:'Mételo en el cabezal del centro por la marca <b>«insert»</b>, con los puntos naranjas juntos.',p2:'Gíralo hacia la derecha hasta <b>«lock»</b>.',pic:()=>machine('cabezal')});
+  if(micro)L.push({foto:'micro',t:'Calienta la leche',p:uno?'Echa en el vaso un chorrito de leche fría, más o menos lo mismo que de café.':dos?'Echa en cada vaso un chorrito de leche fría, más o menos lo mismo que de café.':'Echa leche fría en la taza grande, dejando sitio para el café.',p2:`Calienta ${recip} en el microondas, sin que la leche llegue a hervir.`,tip:'Al sacarlo del microondas, cuidado: quema.',pic:()=>microDraw(!r.dos)});
+  L.push({foto:'sacar',img:r.dos?'sacar-vaso':'sacar',t:'Saca el café',
+    p:`Pon ${uno?'el vaso con la leche':dos?(micro?'la taza vacía':'un vaso'):(micro?'la taza con la leche':'la taza grande')} debajo y <b>pulsa la rueda central</b>.`,
+    p2:dos?`Sale el café de los dos cortados${micro?'':' en este vaso'}: unos 72 ml.`:uno?'Salen unos 36 ml de café.':'',
+    tip:r.dos?`Si ${dos&&micro?'la taza es baja':'el vaso es bajo'}, usa el soporte para tazas regulable para acercarlo y que no salpique.`:'Si la taza grande no cabe, quita la bandeja escurridora central para tener más espacio.',pic:()=>machine('taza')});
+  if(micro){
+   if(dos)L.push({foto:'verter',t:'Reparte el café',p:'Echa la mitad del café en cada vaso de leche.',p2:'Cada cortado lleva unos 36 ml de café.',pic:split});
+  }else L.push(
+   {foto:'jarra',img:dos?'jarra-min':'jarra-latte',t:'Llena la jarra de leche',p:dos?'Echa leche fría hasta la <b>línea más baja</b> de dentro (por fuera, la marca «min»).':'Echa leche fría hasta la línea de dentro que pone <b>230 mL</b> (por fuera, la marca «latte»).',p2:dos?'Es el mínimo: con menos leche, la espuma no arranca.':'Nunca por encima de la línea de 350 mL (max).',pic:()=>jug(dos?'min':'latte')},
    {foto:'base',t:'Pon la jarra en su base',p:'Coloca la jarra en su base, con el tubo de vapor dentro de la leche.',p2:'La jarra tiene que estar seca por debajo.',pic:jugbase},
    {foto:'milktype',t:'Elige el tipo de leche',p:'Con el botón <span class="b">milk type</span> elige <span class="scr">milk</span>, que es la leche de vaca (no «plant-based», que es la vegetal).',pic:()=>key('milk type','milk')},
    {foto:'froth',t:'Calienta la leche',p:'Gira <span class="b">start froth</span> hasta el <b>segundo dibujo de taza</b> (espuma fina) y púlsalo.',pic:froth},
    dos?
    {foto:'verter',t:'Reparte en los dos vasos',p:'Cuando pite, echa la mitad del café en el segundo vaso y reparte la leche a medias.',p2:'Cada cortado lleva unos 36 ml de café.',pic:split}:
    {foto:'verter',t:'Echa la leche',p:'Cuando pite, vierte la leche sobre el café.',pic:pour},
-   {foto:'limpiar',t:'Limpia el tubo de vapor',p:'Pasa un paño húmedo por el tubo de vapor.',p2:'Luego bájalo, sin la jarra: se limpia solo.',pic:cloth},
-   {foto:'vaciar',t:'Vacía el portafiltro',p:'Gira el portafiltro hacia la izquierda y sácalo con cuidado.',p2:'Tira los posos golpeando la cesta sobre el cubo de la basura.',tip:uno?'Vuelve a poner la <b>cesta doble</b> (pone «double») y guarda la individual en el compartimento de accesorios.':'',pic:bin},
-   {foto:'fin',fin:1,t:'¡Listo! Que aproveche',p:dos?'Ya tenéis los dos cortados.':uno?'Ya tienes tu cortado.':'Ya tienes tu café con leche.',p2:r.dos?'':'Para la segunda taza no hace falta enjuagar la jarra: basta con volver a llenarla de leche fría.',otra:!r.dos,pic:()=>dos?split():cup(r.big)});
+   {foto:'limpiar',t:'Limpia el tubo de vapor',p:'Pasa un paño húmedo por el tubo de vapor.',p2:'Luego bájalo, sin la jarra: se limpia solo.',pic:cloth});
+  L.push(
+   {foto:'vaciar',t:'Vacía el portafiltro',p:'Gira el portafiltro hacia la izquierda y sácalo con cuidado.',p2:'Tira los posos dando un golpe con el portafiltro contra la barra del cajón de posos.',tip:uno?'Vuelve a poner la <b>cesta doble</b> (pone «double») y guarda la individual en el compartimento de accesorios.':'',pic:bin},
+   {foto:'fin',fin:1,t:'¡Listo! Que aproveche',p:dos?'Ya tenéis los dos cortados.':uno?'Ya tienes tu cortado.':'Ya tienes tu café con leche.',p2:r.dos||micro?'':'Para la segunda taza no hace falta enjuagar la jarra: basta con volver a llenarla de leche fría.',otra:!r.dos,pic:()=>dos?split():cup(r.big)});
   return L;
+}
+function lecheOp(v){
+  const on=k=>!v||v===k?1:.35,sel_=k=>v===k?`<rect x="${k==='jarra'?28:200}" y="14" width="172" height="236" rx="16" fill="none" stroke="${H}" stroke-width="5"/>`:'';
+  return sv(`<g opacity="${on('jarra')}"><rect x="62" y="70" width="82" height="130" rx="10" fill="#3a3330"/><path d="M144 74l16-9v18z" fill="#3a3330"/><rect x="40" y="96" width="12" height="70" rx="5" fill="#2a1f1a"/><rect x="50" y="104" width="14" height="10" fill="#2a1f1a"/><path d="M128 20v150" stroke="${G}" stroke-width="7" stroke-linecap="round"/>${T(114,236,'Jarra',22)}</g>
+  <g opacity="${on('micro')}"><rect x="212" y="70" width="150" height="120" rx="12" fill="#3a3330"/><rect x="224" y="82" width="98" height="96" rx="6" fill="#f3e3c0" opacity=".3"/><path d="M252 138h42l-5 32h-32z" fill="#f4efe8"/><circle cx="342" cy="100" r="6" fill="${G}"/><circle cx="342" cy="124" r="6" fill="#8d8780"/>${T(286,236,'Microondas',22)}</g>${sel_('jarra')}${sel_('micro')}`);
+}
+function microDraw(big){
+  return sv(`<rect x="60" y="34" width="280" height="190" rx="18" fill="#2b2522"/><rect x="78" y="52" width="196" height="154" rx="10" fill="#f3e3c0" opacity=".25"/><rect x="290" y="64" width="32" height="44" rx="5" fill="#4a403b"/><circle cx="306" cy="140" r="11" fill="${G}"/><circle cx="306" cy="176" r="7" fill="#8d8780"/>
+  ${big?`<path d="M130 112h92l-9 86h-74z" fill="#f4efe8"/><path d="M134 118h84l-2 16h-80z" fill="#fffaf0"/><path d="M222 126c20 0 20 34 0 34" fill="none" stroke="#f4efe8" stroke-width="7"/>`:`<path d="M150 138h52l-6 60h-40z" fill="#f4efe8"/><path d="M153 144h46l-1 12h-44z" fill="#fffaf0"/>`}
+  ${[0,1,2].map(i=>`<path d="M${160+i*16} ${big?100:126}q-8 -12 0 -24" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round" opacity=".8"/>`).join('')}`);
 }
 function prep(dos){
   return sv(`${dos?`<path d="M40 120h56l-6 90h-44z" fill="#f4efe8" stroke="#8d8780" stroke-width="2"/><path d="M104 120h56l-6 90h-44z" fill="#f4efe8" stroke="#8d8780" stroke-width="2"/>`:`<path d="M50 100h100l-10 110h-80z" fill="#f4efe8" stroke="#8d8780" stroke-width="2"/><path d="M150 120c22 0 22 40 0 40" fill="none" stroke="#f4efe8" stroke-width="7"/>`}
@@ -331,7 +355,7 @@ function bin(){
 
 const app=document.getElementById('app');
 let view='home',i=0,steps=[],sel={},ai=0,ret=null;
-const OPC={modo:[['espresso','Espresso – menos café','Unos 72 ml con la cesta doble'],['lungo','Lungo – más café','Unos 144 ml, menos concentrado']],cuantos:[['dos','Dos cortados','Cesta doble · los dos a la vez'],['uno','Solo un cortado','Cesta individual']]};
+const OPC={modo:[['espresso','Espresso – menos café','Unos 72 ml con la cesta doble'],['lungo','Lungo – más café','Unos 144 ml, menos concentrado']],cuantos:[['dos','Dos cortados','Cesta doble · los dos a la vez'],['uno','Solo un cortado','Cesta individual · leche en el microondas']],leche:[['jarra','Con la jarra de la cafetera','Leche caliente con espuma fina'],['micro','En el microondas','La leche caliente y el café encima']]};
 const val=x=>typeof x==='function'?x():x;
 
 function fit(){
@@ -416,7 +440,7 @@ app.addEventListener('click',e=>{
   const t=e.target.closest('button,a');if(!t)return;
   if(t.dataset.go)go(t.dataset.go);
   else if(t.dataset.mv)move(+t.dataset.mv);
-  else if(t.hasAttribute('data-again')){sel={n2:1};steps=pasos(RECETAS[view]);i=steps.findIndex(x=>x.foto==='soporte');render()}
+  else if(t.hasAttribute('data-again')){sel={n2:1,leche:sel.leche};steps=pasos(RECETAS[view]);i=steps.findIndex(x=>x.foto==='soporte');render()}
   else if(t.hasAttribute('data-ayuda')){ret={view,i,sel:{...sel}};view='ayuda';setHash(view);render()}
   else if(t.hasAttribute('data-seguir')){const g=guardado();if(g){({view,i,sel}=g);steps=pasos(RECETAS[view]);setHash(view);awake();render()}}
   else if(t.dataset.k){sel[t.dataset.k]=t.dataset.v;render()}
