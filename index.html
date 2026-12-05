@@ -104,22 +104,26 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--hot);outline-offset
 <script>
 {
 /* ===== FOTOS =====
-   Cada paso tiene un nombre (foto: '...'). Cuando lleguen las fotos de su cafetera,
-   se pegan aquí como data:image/jpeg;base64,... y sustituyen al dibujo de ese paso. */
+   Fotos de su cafetera (carpeta img/). Cada paso usa la de su nombre (foto: '...'),
+   o la de img: '...' si la tiene. Los pasos sin foto muestran su dibujo. */
 const FOTOS={
+  antes:{src:'img/antes.jpg',cap:'En la pestaña de la cesta debe poner «double».'},
   encender:{src:'img/power.jpg',cap:'El botón power es la primera barra de abajo a la izquierda.'},
-  cesta:{src:'img/cesta.jpg',cap:'Compartimento de accesorios, en el lado derecho.'},
+  cuantos:{src:'img/cuantos.jpg',cap:'Cesta doble («double») y cesta individual («single»).'},
+  cesta:{src:'img/cesta.jpg',cap:'Compartimento de accesorios (lado derecho). Arriba, la individual.'},
   soporte:{src:'img/soporte.jpg',cap:'El soporte de moler (grind) está a la izquierda.'},
   rueda:{src:'img/rueda.jpg'},
-  numeros:{src:'img/numeros.jpg'},
+  'rueda-lungo':{src:'img/rueda-lungo.jpg'},
+  numeros:{src:'img/numeros.jpg',cap:'Arriba, los dos números. Abajo, el selector, en el lado izquierdo.'},
   moler:{src:'img/moler.jpg'},
   prensar:{src:'img/prensar.jpg',cap:'La palanca está en el lado izquierdo.'},
-  cabezal:{src:'img/cabezal.jpg',cap:'Entra por «insert» y gira hacia la derecha hasta «lock».'},
-  sacar:{src:'img/sacar.jpg'},
+  cabezal:{src:'img/cabezal.jpg',cap:'Entra por «insert» con los puntos naranjas juntos y gira hasta «lock».'},
+  sacar:{src:'img/sacar.jpg',cap:'La taza debajo del portafiltro. La rueda central es la dorada.'},
+  'sacar-vaso':{src:'img/sacar-vaso.jpg',cap:'El vaso, sobre el soporte para tazas, debajo del portafiltro.'},
   base:{src:'img/base.jpg',cap:'La base de la jarra (froth), a la derecha.'},
-  milktype:{src:'img/milktype.jpg',cap:'Botón milk type.'},
-  froth:{src:'img/froth.jpg',cap:'Gira el botón start froth hasta el 2.º dibujo de taza.'},
-  temp:{src:'img/temp.jpg',cap:'Botón temp strength y sus tres puntos.'}
+  milktype:{src:'img/milktype.jpg',cap:'Botón milk type: que se ilumine «milk».'},
+  froth:{src:'img/froth.jpg',cap:'El botón start froth es el de la derecha. Gíralo hasta el 2.º dibujo de taza.'},
+  temp:{src:'img/temp.jpg',cap:'Botón strength y sus tres puntos.'}
 };
 
 const K='#1c1917',G='#b8862b',H='#ff6a13';
@@ -221,7 +225,7 @@ function tsBtn(){
   <text x="120" y="80" text-anchor="middle" font-size="20" fill="#7d7268" font-family="Atkinson Hyperlegible,sans-serif">temp</text>
   <text x="290" y="80" text-anchor="middle" font-size="20" font-weight="700" fill="#ffd27a" font-family="Atkinson Hyperlegible,sans-serif">strength</text>
   <rect x="80" y="112" width="240" height="64" rx="32" fill="#2b2623" stroke="${G}" stroke-width="4"/>
-  <text x="200" y="153" text-anchor="middle" font-size="27" font-weight="700" fill="#f3e3c0" font-family="Atkinson Hyperlegible,sans-serif">temp strength</text>
+  <text x="200" y="153" text-anchor="middle" font-size="27" font-weight="700" fill="#f3e3c0" font-family="Atkinson Hyperlegible,sans-serif">strength</text>
   <rect class="ring" x="72" y="104" width="256" height="80" rx="40"/>
   <text x="200" y="214" text-anchor="middle" font-size="17" fill="#c9bfb4" font-family="Atkinson Hyperlegible,sans-serif">pulsar · mantener 3 s</text>`);
 }
@@ -244,7 +248,7 @@ function queToco(){
   <circle cx="300" cy="70" r="40" fill="${H}"/>${T(300,86,'?',48,'#fff')}`);
 }
 const AJ=[
-  {foto:'temp',t:'El botón «temp strength»',p:'Se ajusta al elegir el café en la rueda, antes de moler.',pic:tsBtn,li:[
+  {foto:'temp',t:'El botón «strength»',p:'Se ajusta al elegir el café en la rueda, antes de moler.',pic:tsBtn,li:[
     '<b>Pulsarlo:</b> cambia la <b>fuerza</b> (se ilumina <i>strength</i>).',
     '<b>Mantenerlo 3 segundos:</b> pasa a la <b>temperatura</b> (se ilumina <i>temp</i>).',
     'Los <b>puntos</b> de encima marcan el nivel: 1, 2 o 3.']},
@@ -284,27 +288,27 @@ function pasos(r){
    {foto:'encender',t:'Enciende la cafetera',p:'Si la pantalla está apagada, pulsa el botón <span class="b">power</span>.',tip:'Si la pantalla pone <span class="scr">ADD WATER</span>, llena el depósito de agua. Si pone <span class="scr">ADD BEANS</span>, echa café en grano.',pic:()=>key('power')}];
   if(r.dos){
    L.push({foto:'cuantos',elegir:'cuantos',t:'¿Cuántos cortados?',p:()=>!sel.cuantos?'Toca una de las dos opciones.':uno?'Harás un cortado con la cesta individual.':'Harás los dos cortados a la vez con la cesta doble.',p2:()=>sel.cuantos?'Si prefieres la otra opción, tócala.':'',pic:()=>uno?cup(0):split()});
-   if(uno)L.push({foto:'cesta',t:'Cambia a la cesta individual',p:'Las cestas se guardan en el compartimento de accesorios, en el lado derecho de la cafetera.',p2:'Quita la cesta doble del portafiltro y guárdala allí. Mete la individual con la lengüeta grande alineada con la del portafiltro y aprieta con firmeza hasta que encaje.',pic:baskets});
+   if(uno)L.push({foto:'cesta',t:'Cambia a la cesta individual',p:'Las cestas se guardan en el compartimento de accesorios, en el lado derecho de la cafetera.',p2:'Quita la cesta doble del portafiltro y guárdala allí. Mete la individual (pone <b>«single»</b>) con su pestaña alineada con la del portafiltro y aprieta con firmeza hasta que encaje.',pic:baskets});
   }
   L.push(
    {foto:'soporte',t:'Pon el portafiltro a la izquierda',p:`Mete el portafiltro con la ${uno?'cesta individual':'cesta doble'} en el soporte de la izquierda, recto y hasta el fondo.`,p2:'Suéltalo: la cafetera lo pesa sola.',cap:'El soporte de moler está a la izquierda.',pic:()=>machine('soporte')},
    r.elegir?
-   {foto:'rueda',elegir:'modo',t:()=>modo?`Gira la rueda hasta «${modo}»`:'¿Cuánto café quieres?',p:()=>modo?`Gira la rueda grande del centro hasta que en la pantalla ponga <span class="scr">${modo}</span>.`:'Toca una de las dos opciones.',p2:()=>modo?'Si prefieres la otra opción, tócala antes de moler.':'',pic:()=>machine('rueda',modo||'')}:
-   {foto:'rueda',t:'Gira la rueda hasta «espresso»',p:'Gira la rueda grande del centro hasta que en la pantalla ponga <span class="scr">espresso</span>.',pic:()=>machine('rueda','espresso')},
-   {foto:'numeros',t:'Mira los dos números',p:'En la pantalla hay dos números: <b>current</b> y <b>recommended</b>.',p2:'Si no son iguales, gira el selector de molienda del lado izquierdo hasta que coincidan. Si ya son iguales, sigue.',cap:'En el lado izquierdo hay dos piezas: el selector (este paso) y la palanca (para prensar).',pic:numbers},
+   {foto:'rueda',img:modo==='lungo'?'rueda-lungo':'rueda',elegir:'modo',t:()=>modo?`Gira la rueda hasta «${modo}»`:'¿Cuánto café quieres?',p:()=>modo?`Gira la rueda grande del centro hasta que en la pantalla se ilumine <span class="scr">${modo}</span>.`:'Toca una de las dos opciones.',p2:()=>modo?'Si prefieres la otra opción, tócala antes de moler.':'',pic:()=>machine('rueda',modo||'')}:
+   {foto:'rueda',t:'Gira la rueda hasta «espresso»',p:'Gira la rueda grande del centro hasta que en la pantalla se ilumine <span class="scr">espresso</span>.',pic:()=>machine('rueda','espresso')},
+   {foto:'numeros',t:'Mira los dos números',p:'En la pantalla hay dos números: <b>current</b> y <b>recommended</b>.',p2:'Si no son iguales, mueve el selector de molienda del lado izquierdo hasta que coincidan: hacia <b>«fine −»</b> el número baja y hacia <b>«+ coarse»</b> sube. Si ya son iguales, sigue.',pic:numbers},
    {foto:'moler',t:'Muele el café',p:'Pulsa <span class="b">start grind</span>.',p2:'No toques el portafiltro mientras muele.',pic:()=>key('start grind')},
    {foto:'prensar',t:'Prensa el café',p:'Cuando parpadee <span class="scr">TAMP</span>, baja la palanca del lado izquierdo con firmeza hasta que se detenga. Notarás algo de resistencia.',p2:'Suéltala y hazlo <b>otra vez</b>. La barra de la pantalla se pone verde.',cap:'La palanca está en el lado izquierdo.',pic:()=>machine('palanca','TAMP')},
    {foto:'cabezal',t:'Pon el portafiltro en el centro',p:'Mételo en el cabezal del centro por la marca <b>«insert»</b>, con los puntos naranjas juntos.',p2:'Gíralo hacia la derecha hasta <b>«lock»</b>.',pic:()=>machine('cabezal')},
-   {foto:'sacar',t:'Saca el café',p:`Pon ${r.taza} debajo y <b>pulsa la rueda central</b>.`,p2:dos?'Sale el café de los dos cortados en este vaso: unos 72 ml.':uno?'Salen unos 36 ml de café.':'',tip:r.dos?'Si el vaso es bajo, usa el soporte para tazas regulable para acercarlo y que no salpique.':'Si la taza grande no cabe, quita la bandeja escurridora central para tener más espacio.',pic:()=>machine('taza')},
+   {foto:'sacar',img:r.dos?'sacar-vaso':'sacar',t:'Saca el café',p:`Pon ${r.taza} debajo y <b>pulsa la rueda central</b>.`,p2:dos?'Sale el café de los dos cortados en este vaso: unos 72 ml.':uno?'Salen unos 36 ml de café.':'',tip:r.dos?'Si el vaso es bajo, usa el soporte para tazas regulable para acercarlo y que no salpique.':'Si la taza grande no cabe, quita la bandeja escurridora central para tener más espacio.',pic:()=>machine('taza')},
    {foto:'jarra',t:'Llena la jarra de leche',p:uno?'Echa leche fría hasta la <b>mitad de la línea «Cortado»</b>.':`Echa leche fría hasta la línea que pone <b>«${r.linea}»</b>.`,p2:uno?'Nunca por debajo de la línea de mínimo (si no, la leche no empieza) ni por encima del máximo.':'Nunca por encima del máximo.',pic:()=>jug(uno?'½ Cortado':r.linea)},
    {foto:'base',t:'Pon la jarra en su base',p:'Coloca la jarra en su base, con el tubo de vapor dentro de la leche.',p2:'La jarra tiene que estar seca por debajo.',pic:jugbase},
-   {foto:'milktype',t:'Elige el tipo de leche',p:'Con el botón <span class="b">milk type</span> elige <b>dairy</b>, que es la leche de vaca.',pic:()=>key('milk type','dairy')},
+   {foto:'milktype',t:'Elige el tipo de leche',p:'Con el botón <span class="b">milk type</span> elige <span class="scr">milk</span>, que es la leche de vaca (no «plant-based», que es la vegetal).',pic:()=>key('milk type','milk')},
    {foto:'froth',t:'Calienta la leche',p:'Gira <span class="b">start froth</span> hasta el <b>segundo dibujo de taza</b> (espuma fina) y púlsalo.',pic:froth},
    dos?
    {foto:'verter',t:'Reparte en los dos vasos',p:'Cuando pite, echa la mitad del café en el segundo vaso y reparte la leche a medias.',p2:'Cada cortado lleva unos 36 ml de café.',pic:split}:
    {foto:'verter',t:'Echa la leche',p:'Cuando pite, vierte la leche sobre el café.',pic:pour},
    {foto:'limpiar',t:'Limpia el tubo de vapor',p:'Pasa un paño húmedo por el tubo de vapor.',p2:'Luego bájalo, sin la jarra: se limpia solo.',pic:cloth},
-   {foto:'vaciar',t:'Vacía el portafiltro',p:'Gira el portafiltro hacia la izquierda y sácalo con cuidado.',p2:'Tira los posos golpeando la cesta sobre el cubo de la basura.',tip:uno?'Vuelve a poner la <b>cesta doble</b> y guarda la individual en el compartimento de accesorios.':'',pic:bin},
+   {foto:'vaciar',t:'Vacía el portafiltro',p:'Gira el portafiltro hacia la izquierda y sácalo con cuidado.',p2:'Tira los posos golpeando la cesta sobre el cubo de la basura.',tip:uno?'Vuelve a poner la <b>cesta doble</b> (pone «double») y guarda la individual en el compartimento de accesorios.':'',pic:bin},
    {foto:'fin',fin:1,t:'¡Listo! Que aproveche',p:dos?'Ya tenéis los dos cortados.':uno?'Ya tienes tu cortado.':'Ya tienes tu café con leche.',p2:r.dos?'':'Para la segunda taza no hace falta enjuagar la jarra: basta con volver a llenarla de leche fría.',otra:!r.dos,pic:()=>dos?split():cup(r.big)});
   return L;
 }
@@ -360,7 +364,7 @@ function home(){
 function step(){
   steps=pasos(RECETAS[view]);
   const s=steps[i],r=RECETAS[view],n=steps.length,t=val(s.t),p1=val(s.p),p2=val(s.p2),bloq=s.elegir&&!sel[s.elegir];
-  const f=FOTOS[s.foto],pic=f?`<img src="${f.src}" alt="">`:s.pic(),cap=f&&f.cap||s.cap;
+  const f=FOTOS[s.img||s.foto],pic=f?`<img src="${f.src}" alt="">`:s.pic(),cap=f&&f.cap||s.cap;
   app.innerHTML=`<div class="top"><button class="back" data-go="home">‹ Inicio</button><div class="tt"><b>${r.nombre}${sel.n2?' · 2.ª taza':''}</b>${s.fin?'Terminado':`Paso ${i+1} de ${n-1}`}</div><button class="back hb" data-ayuda>Ayuda</button></div>
    <div class="bar"><i style="width:${Math.round((i+1)/n*100)}%"></i></div>
    <div class="step"><div class="pic">${pic}${cap?`<div class="cap">${cap}</div>`:''}</div>

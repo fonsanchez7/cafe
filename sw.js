@@ -1,6 +1,6 @@
 // Primero intenta la red (para recibir siempre la última versión) y, si no hay internet, usa la copia guardada.
-const C='cafe-v5';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-180.png',...['power','cesta','soporte','rueda','numeros','moler','prensar','cabezal','sacar','base','milktype','froth','temp'].map(n=>'img/'+n+'.jpg')])))});
+const C='cafe-v6';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-180.png',...['antes','power','cuantos','cesta','soporte','rueda','rueda-lungo','numeros','moler','prensar','cabezal','sacar','sacar-vaso','base','milktype','froth','temp'].map(n=>'img/'+n+'.jpg')])))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
